@@ -115,23 +115,45 @@ Defuse/
 
 ## Proof of Mitigation
 
-### Process Explorer Analysis
-![Process Explorer](images/process.png)
+### Documents Folder Before Execution
+![Documents Folder Before Execution](images/doc-1.png)
+This screenshot shows the Documents folder before executing the malware, confirming that the folder is empty. Establishing this baseline is important for identifying any files dropped by the malware later.
 
-*(Additional reference: [procExp-1.png](images/procExp-1.png), [procExpl-2.png](images/procExpl-2.png))*
+### Documents Folder After Execution
+![Documents Folder After Execution](images/doc-2.png)
+After execution, this screenshot shows that the malware has copied itself into `C:\Users\sohachimi\Documents\maltrack\maltrack.exe`. This demonstrates the malware's payload deployment behavior.
 
-### Process Monitor Log Captures
-![Process Monitor](images/procmon.png)
+### Process Explorer Before Execution
+![Process Explorer Before Execution](images/procExp-1.png)
+This screenshot shows Process Explorer before running the malware, indicating the malware process is not present. This confirms a clean state prior to analysis.
 
-*(Additional reference: [procMon-1.png](images/procMon-1.png), [procMon-2.png](images/procMon-2.png))*
+### Process Explorer After Execution
+![Process Explorer After Execution](images/procExpl-2.png)
+After running the malware, this screenshot demonstrates that the malware process (`maltrack.exe`) is active. This is crucial for confirming successful execution and identifying the running process name.
 
-### Registry Persistence Entries
-![Registry](images/registry.png)
+### Process Monitor Activity Capture
+![Process Monitor Activity Capture](images/procMon-1.png)
+This Process Monitor capture shows the malware performing file operations and registry operations. Capturing this activity is vital for understanding the malware's system interactions and persistence mechanisms.
 
-*(Additional reference: [registr-1.png](images/registr-1.png), [registr-2.png](images/registr-2.png))*
+### Process Monitor Additional Evidence
+![Process Monitor Additional Evidence](images/procMon-2.png)
+This additional Process Monitor evidence shows the malware copying itself and interacting with the registry. It provides further proof of the malware's payload dropping and persistence configuration behavior.
 
-### Eradication Program Execution Output
-![Program Output](images/output.png)
+### Registry Before Execution
+![Registry Before Execution](images/registr-1.png)
+This screenshot shows the registry before malware execution, confirming no malware persistence entry exists. This provides a baseline to compare against after the malware alters the system.
+
+### Registry After Execution
+![Registry After Execution](images/registr-2.png)
+After execution, this screenshot shows that a malware persistence entry exists under the Windows Run key. This confirms the malware establishes persistence to survive system reboots.
+
+### Wireshark Capture Before Execution
+![Wireshark Capture Before Execution](images/wireshark-1.png)
+This Wireshark capture taken before malware execution shows no suspicious network communication. This establishes a clean network baseline for the isolated environment.
+
+### Wireshark Capture After Execution
+![Wireshark Capture After Execution](images/wireshark-2.png)
+After execution, this Wireshark capture demonstrates the malware communicating with the attacker IP (`127.0.0.1`). This is critical for identifying the malware's Command and Control (C2) infrastructure.
 
 ---
 
