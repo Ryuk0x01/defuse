@@ -1,7 +1,41 @@
 # Defuse
 
 ## Project Overview
-**Defuse** is an automated malware discovery, dynamic analysis, and eradication framework developed in Python. Designed for cybersecurity analysts operating inside Windows Virtual Machines, Defuse requires only the malware filename or name stem (e.g. `mal-track` or `maltrack`). The framework automatically searches system directories to locate the binary payload, extracts Indicators of Compromise (IOCs) such as C2 attacker IPs and web URLs, kills active processes, strips registry and startup autostart mechanisms, and erases payload copies via SHA-256 hash matching.
+**Defuse** is an automated malware discovery, IOC extraction, and threat eradication tool developed in Python. Designed for cybersecurity analysts operating inside Windows Virtual Machines, Defuse requires only the malware filename or name stem (e.g. `mal-track` or `maltrack`). The framework automatically searches system directories to locate the binary payload, extracts Indicators of Compromise (IOCs) such as C2 attacker IPs and web URLs, kills active processes, strips registry and startup autostart mechanisms, and erases payload copies via SHA-256 hash matching.
+
+---
+
+## Features
+- **Automatic Malware Discovery**: Dynamically searches system directories to locate target binaries by filename or stem.
+- **String Extraction**: Reads raw binary data to extract printable ASCII and UTF-16LE strings without external utilities.
+- **IOC Extraction**: Extracts C2 attacker IP addresses and web URLs from binary strings using regular expressions.
+- **Process Termination**: Detects and force-kills active malware processes matching target PID, name, command line, or hash.
+- **Registry Persistence Removal**: Cleans autostart entries in HKCU and HKLM `Run` and `RunOnce` registry keys.
+- **Startup Folder Cleanup**: Removes malicious shortcuts and executable copies from User and System Startup directories.
+- **Malware File Deletion**: Recursively sweeps system locations to erase dropped payload binaries.
+- **SHA-256 Based Payload Matching**: Computes file hashes to accurately identify and erase identical binary copies.
+
+---
+
+## Requirements
+- **Python 3.x**
+- **Windows 10 Virtual Machine** (isolated environment)
+- **Administrator Privileges** (required for HKLM registry and system folder cleanup)
+- **psutil** dependency (for process detection and termination)
+
+---
+
+## Installation
+```bash
+# Clone repository
+git clone https://learn.zone01oujda.ma/git/sohachimi/defuse
+
+# Navigate into project directory
+cd defuse
+
+# Install dependencies
+pip install -r requirements.txt
+```
 
 ---
 
@@ -22,6 +56,32 @@ python main.py mal-track.exe
 ```
 
 The user never needs to provide a full file path — `Defuse` discovers the executable path automatically.
+
+---
+
+## Example Output
+
+```text
+========================================
+          DEFUSE
+========================================
+
+Target: mal-track.exe
+
+[+] Attacker IP: 127.0.0.1
+[+] Malware process terminated.
+[+] Registry persistence removed.
+[+] Startup persistence removed.
+[+] Malware files deleted.
+
+========================================
+Summary
+========================================
+Process terminated : Yes
+Registry cleaned   : Yes
+Files deleted      : Yes
+Attacker IP        : 127.0.0.1
+```
 
 ---
 
@@ -115,45 +175,30 @@ Defuse/
 
 ## Proof of Mitigation
 
-### Documents Folder Before Execution
-![Documents Folder Before Execution](images/doc-1.png)
-This screenshot shows the Documents folder before executing the malware, confirming that the folder is empty. Establishing this baseline is important for identifying any files dropped by the malware later.
+### Malware Payload Copy
+![Payload Copy](images/doc-2.png)
 
-### Documents Folder After Execution
-![Documents Folder After Execution](images/doc-2.png)
-After execution, this screenshot shows that the malware has copied itself into `C:\Users\sohachimi\Documents\maltrack\maltrack.exe`. This demonstrates the malware's payload deployment behavior.
+The malware copied itself to `C:\Users\sohachimi\Documents\maltrack\maltrack.exe`, confirming successful payload deployment.
 
-### Process Explorer Before Execution
-![Process Explorer Before Execution](images/procExp-1.png)
-This screenshot shows Process Explorer before running the malware, indicating the malware process is not present. This confirms a clean state prior to analysis.
+### Active Process Execution
+![Active Process Execution](images/procExpl-2.png)
 
-### Process Explorer After Execution
-![Process Explorer After Execution](images/procExpl-2.png)
-After running the malware, this screenshot demonstrates that the malware process (`maltrack.exe`) is active. This is crucial for confirming successful execution and identifying the running process name.
+Process Explorer confirms the malware process (`maltrack.exe`) is actively executing on the system.
 
-### Process Monitor Activity Capture
-![Process Monitor Activity Capture](images/procMon-1.png)
-This Process Monitor capture shows the malware performing file operations and registry operations. Capturing this activity is vital for understanding the malware's system interactions and persistence mechanisms.
+### Process Monitor System Operations
+![Process Monitor System Operations](images/procMon-2.png)
 
-### Process Monitor Additional Evidence
-![Process Monitor Additional Evidence](images/procMon-2.png)
-This additional Process Monitor evidence shows the malware copying itself and interacting with the registry. It provides further proof of the malware's payload dropping and persistence configuration behavior.
+Process Monitor records the malware dropping payload files and creating registry entries to establish persistence.
 
-### Registry Before Execution
-![Registry Before Execution](images/registr-1.png)
-This screenshot shows the registry before malware execution, confirming no malware persistence entry exists. This provides a baseline to compare against after the malware alters the system.
+### Registry Autostart Persistence
+![Registry Autostart Persistence](images/registr-2.png)
 
-### Registry After Execution
-![Registry After Execution](images/registr-2.png)
-After execution, this screenshot shows that a malware persistence entry exists under the Windows Run key. This confirms the malware establishes persistence to survive system reboots.
+The Windows Registry displays a persistence value added under the Run autostart key for `maltrack.exe`.
 
-### Wireshark Capture Before Execution
-![Wireshark Capture Before Execution](images/wireshark-1.png)
-This Wireshark capture taken before malware execution shows no suspicious network communication. This establishes a clean network baseline for the isolated environment.
+### Command and Control (C2) Traffic
+![Command and Control Traffic](images/wireshark-2.png)
 
-### Wireshark Capture After Execution
-![Wireshark Capture After Execution](images/wireshark-2.png)
-After execution, this Wireshark capture demonstrates the malware communicating with the attacker IP (`127.0.0.1`). This is critical for identifying the malware's Command and Control (C2) infrastructure.
+Wireshark captures network traffic originating from the malware to the C2 IP address (`127.0.0.1`).
 
 ---
 
@@ -184,7 +229,7 @@ Executing live malware on non-isolated systems can cause irreversible data destr
 ## Malware Mitigation Report Email
 
 ```text
-To: security@organization.com
+To: security@zone01.com
 Subject: Malware Analysis Report: Mitigation of maltrack
 
 Dear Security Team,
@@ -203,6 +248,6 @@ The malware communicated with the following IP address: 127.0.0.1.
 Please feel free to reach out for further clarification or additional details.
 
 Best regards,
-Malware Analyst
-Security Operations Center (SOC)
+sohachimi
+sohachimi.dev@gmail.com
 ```
