@@ -9,7 +9,7 @@ from strings import extract_ips
 from process import terminate_process
 from registry import clean_registry
 from remover import remove_files
-from utils import safe_delete_file
+from utils import calculate_sha256
 
 
 def main():
@@ -26,6 +26,7 @@ def main():
         sys.exit(1)
 
     target_name = os.path.basename(sample_path)
+    target_hash = calculate_sha256(sample_path)
 
     print("====================================")
     print("DEFUSE")
@@ -54,19 +55,9 @@ def main():
     else:
         print("[-] No registry persistence found")
 
-    # 5 & 6. Remove startup persistence & delete malware files
-    startup_ok, files_ok = remove_files(target_input)
-    if startup_ok:
-        print("[+] Startup persistence removed")
-    else:
-        print("[-] No startup persistence found")
-
-    # Ensure discovered sample file is deleted
-    if os.path.exists(sample_path):
-        if safe_delete_file(sample_path):
-            files_ok = True
-
-    if files_ok:
+    # 5. Search every drive and delete all matching malware copies
+    deleted = remove_files(target_input, target_hash)
+    if deleted > 0:
         print("[+] Malware files deleted")
     else:
         print("[-] No malware files deleted")
@@ -74,11 +65,11 @@ def main():
     # Summary block
     print()
     print("====================================")
-    print("Summary")
+    print("             Summary")
     print("====================================")
     print(f"Process : {'OK' if proc_ok else 'None'}")
     print(f"Registry : {'OK' if reg_ok else 'None'}")
-    print(f"Files : {'OK' if files_ok else 'None'}")
+    print(f"Files : {'OK' if deleted > 0 else 'None'}")
     print(f"IP : {attacker_ip}")
 
 
