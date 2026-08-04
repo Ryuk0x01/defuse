@@ -47,17 +47,17 @@ pip install -r requirements.txt
 
 ### 2. Usage
 
-```bash
-python main.py <malware_filename_or_stem>
+```cmd
+python src/main.py <malware_filename_or_stem>
 ```
 
 #### Examples:
-```bash
-python main.py mal-track
-# or
-python main.py maltrack
-# or
-python main.py mal-track.exe
+```cmd
+python src/main.py maltrack
+:: or
+python src/main.py mal-track
+:: or
+python src/main.py mal-track.exe
 ```
 
 > [!NOTE]
@@ -203,24 +203,26 @@ Executing live malware on non-isolated systems can cause severe data loss, ranso
 
 ```text
 To: security@zone01.com
-Subject: Malware Analysis & Mitigation Report: maltrack
+Subject: Malware Analysis Report: Mitigation of maltrack
 
 Dear Security Team,
 
-I am writing to report the successful analysis and mitigation of maltrack identified during a threat remediation exercise. Below are the mitigation details:
+I am writing to report the successful analysis and mitigation of maltrack identified during an educational malware analysis exercise. Below are the details:
 
 Summary:
-The malware established persistence via Windows autostart registry entries and communicated with a remote C2 server while executing under process name maltrack.exe.
+The malware established persistence by creating a registry entry under HKCU\Software\Microsoft\Windows\CurrentVersion\Run, communicated with the C2 IP address 127.0.0.1, and executed as the process maltrack.exe.
 
 Proof of Mitigation:
-- Active malware processes were terminated.
-- Autostart registry persistence entries were stripped.
-- Dropped payload binaries were erased and empty drop directories cleaned.
+The malware process was successfully terminated, the registry persistence entry was removed, and the malware executable and its dropped copy were deleted from the system using the Defuse malware removal tool.
 
-Attacker C2 Information:
-- Attacker IPv4 Address: 127.0.0.1
+Attacker Information:
+The malware communicated with the following IP address: 127.0.0.1.
+
+Please feel free to reach out for further clarification or additional details.
 
 Best regards,
-sohachimi
+
+Sohachimi  
+Malware Analyst  
 sohachimi.dev@gmail.com
 ```
