@@ -1,86 +1,226 @@
-# Defuse
+# 🛡️ Defuse
 
-## Project Overview
-**Defuse** is an automated malware discovery, IOC extraction, and threat eradication tool written in Python. Designed to run in isolated Windows environments, Defuse requires only the malware filename or stem (e.g. `mal-track` or `maltrack`). It searches common system locations to find the target executable, extracts attacker C2 IP addresses from binary strings, terminates active processes, removes registry and startup autostart entries, and deletes malware files.
+> Automated Malware Discovery, C2 Indicator Extraction & Threat Remediation Tool
 
----
+[![Python 3.x](https://img.shields.io/badge/Python-3.x-blue.svg)](https://www.python.org/)
+[![Platform](https://img.shields.io/badge/Platform-Windows%2010%20%7C%20Linux-lightgrey.svg)]()
+[![License](https://img.shields.io/badge/License-MIT-green.svg)]()
 
-## Features
-- **Automatic Malware Discovery**: Searches system locations to locate target binaries by filename or stem.
-- **Binary String & IP Extraction**: Reads binary contents to detect printable strings and IPv4 addresses using regex.
-- **Process Neutralization**: Terminates matching active processes using `psutil`.
-- **Registry Cleanup**: Removes autostart values from HKCU/HKLM `Run` and `RunOnce` keys.
-- **File Deletion**: Removes malware payload copies and startup shortcuts across common directories.
+**Defuse** is a lightweight, modular cybersecurity automation framework developed in Python for malware response and threat eradication inside Virtual Machine lab environments. Given only a malware filename or name stem (e.g. `mal-track` or `maltrack`), **Defuse** automatically discovers the binary payload, extracts Command & Control (C2) IPv4 indicators, terminates active malware processes safely, strips autostart registry persistence, deletes malicious file copies, and cleans up empty directories left behind.
 
 ---
 
-## Requirements
-- Python 3.x
-- Windows OS (or Virtual Machine)
-- Administrator Privileges (for HKLM registry & system folder access)
-- `psutil` package
+## ✨ Key Features
+
+- 🔍 **Targeted Malware Discovery**: Automatically scans common malware drop paths (`Desktop`, `Documents`, `Downloads`, `AppData`, `Temp`, `Startup`) to locate the payload by normalized filename or stem.
+- 🌐 **C2 IP Extraction**: Parses raw ASCII and UTF-16LE binary strings without external utilities to extract valid C2 IPv4 addresses (filtering out invalid or broadcast IPs like `0.0.0.0` and `255.255.255.255`).
+- ⚡ **Safe Process Termination**: Force-kills matching malware processes (`mal-track` / `maltrack`) across process names, executable paths, and command lines, while strictly ignoring `python.exe` and the current tool process PID (`os.getpid()`).
+- 🔑 **Registry Persistence Removal**: Dynamically enumerates and removes malicious autostart entries across User (`HKCU`) and System (`HKLM`) `Run` and `RunOnce` registry keys.
+- 🧹 **File & Folder Remediation**: Sweeps common malware locations to erase dropped executables (`.exe`), shortcuts (`.lnk`), scripts (`.bat`), or matching payload copies, and automatically removes empty parent folders.
+- ⚡ **Clean & Modular Architecture**: Built with simple, high-performance, single-responsibility modules without unnecessary dependencies or SHA-256 overhead.
 
 ---
 
-## Project Structure
+## 📋 System Requirements
 
-```text
-Defuse/
-│── images/
-├── src/
-│   ├── main.py
-│   ├── finder.py
-│   ├── strings.py
-│   ├── process.py
-│   ├── registry.py
-│   ├── remover.py
-│   └── utils.py
-│
-├── requirements.txt
-└── README.md
-```
+- **Python 3.8+**
+- **psutil** (`pip install -r requirements.txt`)
+- **Windows 10 / 11 VM** (or Linux for static analysis/testing)
+- **Administrator Privileges** (required for HKLM registry & system startup cleanup)
 
 ---
 
-## Usage Instructions
+## 🚀 Installation & Usage
+
+### 1. Installation
 
 ```bash
-python src/main.py <malware_filename_or_stem>
+# Clone repository
+git clone https://learn.zone01oujda.ma/git/sohachimi/defuse
+
+# Navigate into project directory
+cd defuse
+
+# Install dependencies
+pip install -r requirements.txt
 ```
 
-### Examples:
+### 2. Usage
 
 ```bash
-python src/main.py mal-track
-# or
-python src/main.py maltrack
-# or
-python src/main.py malware.exe
+python main.py <malware_filename_or_stem>
 ```
+
+#### Examples:
+```bash
+python main.py mal-track
+# or
+python main.py maltrack
+# or
+python main.py mal-track.exe
+```
+
+> [!NOTE]
+> You do not need to specify a full file path — Defuse automatically discovers the sample in common system drop locations.
 
 ---
 
-## Output Example
+## 🖥️ Console Output Example
 
 ```text
-====================================
-DEFUSE
-====================================
+========================================
+                DEFUSE
+========================================
 
-Target : mal-track.exe
+Target: mal-track.exe
 
 [+] Malware found
-[+] Attacker IP : 127.0.0.1
+[+] Attacker IP: 127.0.0.1
+  [+] Terminated process: maltrack.exe (PID: 2844)
 [+] Process terminated
+  [+] Deleted registry value: maltrack
 [+] Registry persistence removed
-[+] Startup persistence removed
+  [+] Deleted file: C:\Users\sohachimi\Documents\maltrack\maltrack.exe
+  [+] Removed empty directory: C:\Users\sohachimi\Documents\maltrack
 [+] Malware files deleted
 
-====================================
-Summary
-====================================
-Process : OK
+========================================
+                Summary
+========================================
+Process  : OK
 Registry : OK
-Files : OK
-IP : 127.0.0.1
+Files    : OK
+IP       : 127.0.0.1
+```
+
+---
+
+## 🧩 Architecture & Module Design
+
+Defuse consists of seven clean, single-purpose Python modules:
+
+```text
+defuse/
+│
+├── src/
+│   ├── main.py        # CLI entry point & execution orchestrator
+│   ├── finder.py      # Targeted payload discoverer across common drop locations
+│   ├── strings.py     # Binary string extractor & IPv4 C2 parser
+│   ├── process.py     # Safe process detector & killer (ignores python & current PID)
+│   ├── registry.py    # Windows Registry Run/RunOnce persistence cleaner
+│   ├── remover.py     # Payload copy eraser & empty directory cleaner
+│   └── utils.py       # Path resolvers, string normalizer & safe file deleter
+│
+├── requirements.txt   # Project dependencies (psutil)
+└── README.md          # Comprehensive documentation & mitigation report
+```
+
+### Module Breakdown
+
+| Module | Function | Description |
+| :--- | :--- | :--- |
+| `main.py` | `main()` | CLI entry point orchestrating discovery, string extraction, process termination, registry cleaning, and file removal. |
+| `finder.py` | `find_malware()` | Searches recursively within common malware locations (`Desktop`, `Documents`, `Downloads`, `AppData`, `Temp`, `Startup`). |
+| `strings.py` | `extract_ip()` | Extracts ASCII & UTF-16LE binary strings to find the C2 IPv4 address, filtering out `0.0.0.0` and `255.255.255.255`. |
+| `process.py` | `terminate_process()` | Scans active processes by name, path, and command line; terminates malware while ignoring `python` and `os.getpid()`. |
+| `registry.py` | `clean_registry()` | Scans and deletes matching autostart values from `HKCU` and `HKLM` `Run` and `RunOnce` keys dynamically. |
+| `remover.py` | `remove_files()` | Sweeps target malware locations for matching `.exe`, `.lnk`, `.bat` or stem copies, deletes files, and removes empty folders. |
+| `utils.py` | `normalize_name()`, `get_malware_locations()`, `safe_delete_file()` | Provides string normalization, malware search paths, and read-only permission reset for file deletion. |
+
+---
+
+## 🔬 Malware Behavioral Analysis (`mal-track.exe`)
+
+During dynamic analysis inside an isolated Windows 10 VM, the following behavior was documented:
+
+- **Original Sample Name**: `mal-track.exe`
+- **Dropped Payload Path**: `C:\Users\sohachimi\Documents\maltrack\maltrack.exe`
+- **Active Execution Name**: `maltrack.exe`
+- **Command & Control (C2) IP**: `127.0.0.1`
+- **Autostart Persistence**:
+  - Registry entry created under:
+    - `HKCU\Software\Microsoft\Windows\CurrentVersion\Run`
+
+---
+
+## 📸 Proof of Mitigation
+
+### 1. Payload Copy Dropped in User Documents
+![Payload Copy](images/doc-2.png)
+*The malware copied itself to `C:\Users\sohachimi\Documents\maltrack\maltrack.exe` to establish a persistent footprint.*
+
+---
+
+### 2. Active Execution in Process Explorer
+![Active Process Execution](images/procExpl-2.png)
+*Process Explorer showing `maltrack.exe` running as an active background process.*
+
+---
+
+### 3. System Operations Recorded in Process Monitor
+![Process Monitor System Operations](images/procMon-2.png)
+*Process Monitor capturing registry writes and file drops during payload execution.*
+
+---
+
+### 4. Registry Autostart Entry
+![Registry Autostart Persistence](images/registr-2.png)
+*Windows Registry showing autostart persistence key created under the Run key.*
+
+---
+
+### 5. Command & Control Traffic in Wireshark
+![Command and Control Traffic](images/wireshark-2.png)
+*Wireshark capturing outbound C2 communication to target IP `127.0.0.1`.*
+
+---
+
+## 🛡️ Defensive Remediation Best Practices
+
+To safeguard enterprise endpoints against similar threats:
+
+1. **Principle of Least Privilege (PoLP)**: Restrict standard user accounts from possessing local administrator rights to prevent unauthorized modification of `HKLM` registry hives.
+2. **Endpoint Detection & Response (EDR)**: Configure EDR tools to alert on untrusted executable creation originating from user directories (`Documents`, `AppData`, `Temp`).
+3. **Application Control (AppLocker / WDAC)**: Enforce rules that block untrusted executable binaries running outside `%ProgramFiles%`.
+4. **Registry Integrity Monitoring**: Monitor key autostart registry paths (`Run`, `RunOnce`) for unexpected modifications.
+
+---
+
+## 📜 Ethical Hacking & Security Report
+
+### 1. Importance of Controlled Lab Environments
+Malware analysis must always take place inside isolated Virtual Machines (e.g., VirtualBox with Host-Only networking). Isolation guarantees malicious code cannot exfiltrate sensitive data, spread across the network, or compromise host environments.
+
+### 2. Legal & Ethical Frameworks
+Security professionals must operate strictly within legal permissions and ethical boundaries. Reverse engineering and analyzing malware is lawful and necessary when performed inside authorized lab environments for defensive research.
+
+### 3. Risks of Uncontained Malware Execution
+Executing live malware on non-isolated systems can cause severe data loss, ransomware encryption, unauthorized remote access, lateral network movement, and accidental system destruction.
+
+---
+
+## 📧 Incident Report Summary
+
+```text
+To: security@zone01.com
+Subject: Malware Analysis & Mitigation Report: maltrack
+
+Dear Security Team,
+
+I am writing to report the successful analysis and mitigation of maltrack identified during a threat remediation exercise. Below are the mitigation details:
+
+Summary:
+The malware established persistence via Windows autostart registry entries and communicated with a remote C2 server while executing under process name maltrack.exe.
+
+Proof of Mitigation:
+- Active malware processes were terminated.
+- Autostart registry persistence entries were stripped.
+- Dropped payload binaries were erased and empty drop directories cleaned.
+
+Attacker C2 Information:
+- Attacker IPv4 Address: 127.0.0.1
+
+Best regards,
+sohachimi
+sohachimi.dev@gmail.com
 ```

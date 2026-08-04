@@ -4,7 +4,7 @@ import re
 
 def extract_ip(filepath):
     """Read printable ASCII and UTF-16LE strings from binary and return the first valid attacker IPv4 address."""
-    if not os.path.isfile(filepath):
+    if not filepath or not os.path.isfile(filepath):
         return "None"
 
     try:

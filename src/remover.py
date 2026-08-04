@@ -1,34 +1,44 @@
 import os
-from utils import normalize_name, calculate_sha256, safe_delete_file, get_all_drives
+from utils import normalize_name, get_malware_locations, safe_delete_file
 
 
 def remove_files(sample_path, target_name):
-    """Delete malware copies by SHA-256 hash or normalized filename matching across all drives."""
+    """Delete malware files in common malware locations by normalized name matching."""
     target_norm = normalize_name(target_name)
-    sample_hash = calculate_sha256(sample_path) if sample_path else None
+    locations = get_malware_locations()
     deleted_any = False
 
-    for drive in get_all_drives():
+    if sample_path and os.path.isfile(sample_path):
+        if safe_delete_file(sample_path):
+            print(f"  [+] Deleted file: {sample_path}")
+            deleted_any = True
+
+    for loc in locations:
         try:
-            for root, dirs, files in os.walk(drive):
+            for root, _, files in os.walk(loc, topdown=False):
                 for fname in files:
                     fpath = os.path.join(root, fname)
-                    match = False
+                    fn_norm = normalize_name(fname)
+                    fname_lower = fname.lower()
 
-                    if sample_hash:
-                        try:
-                            file_hash = calculate_sha256(fpath)
-                            if file_hash and file_hash == sample_hash:
-                                match = True
-                        except Exception:
-                            pass
+                    match = (
+                        fn_norm == target_norm
+                        or target_norm in fn_norm
+                        or target_name.lower() in fname_lower
+                    )
 
-                    if not match and normalize_name(fname) == target_norm:
-                        match = True
-
-                    if match:
+                    if match and os.path.isfile(fpath):
                         if safe_delete_file(fpath):
+                            print(f"  [+] Deleted file: {fpath}")
                             deleted_any = True
+
+                if root not in locations and os.path.isdir(root):
+                    try:
+                        if not os.listdir(root):
+                            os.rmdir(root)
+                            print(f"  [+] Removed empty directory: {root}")
+                    except Exception:
+                        pass
         except (PermissionError, OSError):
             continue
 

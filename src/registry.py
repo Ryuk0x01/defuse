@@ -1,4 +1,3 @@
-import os
 from utils import normalize_name
 
 try:
@@ -37,11 +36,7 @@ def clean_registry(target):
                 name_norm = normalize_name(val_name)
                 data_norm = normalize_name(str(val_data))
 
-                if (
-                    target_norm in name_norm
-                    or name_norm in target_norm
-                    or target_norm in data_norm
-                ):
+                if target_norm in name_norm or target_norm in data_norm:
                     values_to_delete.append(val_name)
                 idx += 1
             except OSError:
@@ -50,6 +45,7 @@ def clean_registry(target):
         for val_name in values_to_delete:
             try:
                 winreg.DeleteValue(key, val_name)
+                print(f"  [+] Deleted registry value: {val_name}")
                 removed = True
             except Exception:
                 pass
