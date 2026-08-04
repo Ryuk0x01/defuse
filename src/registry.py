@@ -1,4 +1,5 @@
 import os
+from utils import normalize_name
 
 try:
     import winreg
@@ -7,12 +8,11 @@ except ImportError:
 
 
 def clean_registry(target):
-    """Remove registry autostart persistence entries referencing the malware filename or stem."""
+    """Search Run and RunOnce registry keys under HKCU and HKLM and delete values matching target."""
     if not winreg:
         return False
 
-    target_clean = target.strip().lower()
-    target_stem = os.path.splitext(target_clean)[0]
+    target_norm = normalize_name(target)
 
     keys = [
         (winreg.HKEY_CURRENT_USER, r"Software\Microsoft\Windows\CurrentVersion\Run"),
@@ -34,14 +34,13 @@ def clean_registry(target):
         while True:
             try:
                 val_name, val_data, _ = winreg.EnumValue(key, idx)
-                name_lower = val_name.lower()
-                data_lower = str(val_data).lower()
+                name_norm = normalize_name(val_name)
+                data_norm = normalize_name(str(val_data))
 
                 if (
-                    target_clean in name_lower
-                    or target_stem in name_lower
-                    or target_clean in data_lower
-                    or target_stem in data_lower
+                    target_norm in name_norm
+                    or name_norm in target_norm
+                    or target_norm in data_norm
                 ):
                     values_to_delete.append(val_name)
                 idx += 1

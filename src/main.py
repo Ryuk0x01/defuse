@@ -9,6 +9,7 @@ from strings import extract_ips
 from process import terminate_process
 from registry import clean_registry
 from remover import remove_files
+from utils import safe_delete_file
 
 
 def main():
@@ -18,7 +19,7 @@ def main():
 
     target_input = sys.argv[1]
 
-    # 1. Locate malware sample
+    # 1. Locate malware executable
     sample_path = find_malware(target_input)
     if not sample_path:
         print(f"[-] Malware sample matching '{target_input}' was not found.")
@@ -34,46 +35,43 @@ def main():
     print()
     print("[+] Malware found")
 
-    # 2. Extract IP addresses from binary
+    # 2. Extract attacker IP addresses from binary
     ips = extract_ips(sample_path)
-    attacker_ip = ips[0] if ips else "None"
+    attacker_ip = ", ".join(ips) if ips else "None"
     print(f"[+] Attacker IP : {attacker_ip}")
 
-    # 3. Terminate active malware process
+    # 3. Terminate active malware processes
     proc_ok = terminate_process(target_input)
     if proc_ok:
         print("[+] Process terminated")
     else:
         print("[-] No running process found")
 
-    # 4. Clean registry autostart persistence
+    # 4. Remove registry autostart persistence
     reg_ok = clean_registry(target_input)
     if reg_ok:
         print("[+] Registry persistence removed")
     else:
         print("[-] No registry persistence found")
 
-    # 5 & 6. Remove startup persistence and malware files
+    # 5 & 6. Remove startup persistence & delete malware files
     startup_ok, files_ok = remove_files(target_input)
     if startup_ok:
         print("[+] Startup persistence removed")
     else:
         print("[-] No startup persistence found")
 
-    # Ensure original sample file is also deleted
+    # Ensure discovered sample file is deleted
     if os.path.exists(sample_path):
-        try:
-            os.remove(sample_path)
+        if safe_delete_file(sample_path):
             files_ok = True
-        except Exception:
-            pass
 
     if files_ok:
         print("[+] Malware files deleted")
     else:
         print("[-] No malware files deleted")
 
-    # 7. Summary
+    # Summary block
     print()
     print("====================================")
     print("Summary")

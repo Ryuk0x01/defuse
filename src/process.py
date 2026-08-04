@@ -1,4 +1,5 @@
 import os
+from utils import normalize_name
 
 try:
     import psutil
@@ -7,26 +8,28 @@ except ImportError:
 
 
 def terminate_process(target):
-    """Find and terminate running processes matching malware filename or stem."""
+    """Find and terminate all running processes matching target name, path, or command line."""
     if not psutil:
         return False
 
-    target_clean = target.strip().lower()
-    target_stem = os.path.splitext(target_clean)[0]
-
+    target_norm = normalize_name(target)
     terminated = False
-    for proc in psutil.process_iter(["pid", "name", "cmdline"]):
-        try:
-            p_name = (proc.info["name"] or "").lower()
-            p_cmd = " ".join(proc.info["cmdline"] or []).lower()
-            p_stem = os.path.splitext(p_name)[0]
 
-            if (
-                target_clean in p_name
-                or target_stem == p_stem
-                or target_stem in p_cmd
-                or target_stem.replace("-", "") in p_stem.replace("-", "")
-            ):
+    for proc in psutil.process_iter(["pid", "name", "exe", "cmdline"]):
+        try:
+            p_name = proc.info.get("name") or ""
+            p_exe = proc.info.get("exe") or ""
+            cmdline_list = proc.info.get("cmdline") or []
+            p_cmd = " ".join(cmdline_list)
+
+            match = (
+                target_norm == normalize_name(p_name)
+                or target_norm == normalize_name(p_exe)
+                or target_norm in normalize_name(p_cmd)
+                or normalize_name(p_name) in target_norm
+            )
+
+            if match:
                 proc.kill()
                 proc.wait(timeout=3)
                 terminated = True

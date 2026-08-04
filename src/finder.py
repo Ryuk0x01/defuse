@@ -1,4 +1,6 @@
 import os
+import tempfile
+from utils import normalize_name
 
 
 def get_search_locations():
@@ -6,7 +8,7 @@ def get_search_locations():
     locations = set()
     locations.add(os.getcwd())
 
-    userprofile = os.environ.get("USERPROFILE")
+    userprofile = os.environ.get("USERPROFILE") or os.environ.get("HOME")
     if userprofile and os.path.isdir(userprofile):
         locations.add(os.path.join(userprofile, "Desktop"))
         locations.add(os.path.join(userprofile, "Documents"))
@@ -21,7 +23,7 @@ def get_search_locations():
     if localappdata and os.path.isdir(localappdata):
         locations.add(localappdata)
 
-    temp_dir = os.environ.get("TEMP") or os.environ.get("TMP")
+    temp_dir = os.environ.get("TEMP") or os.environ.get("TMP") or tempfile.gettempdir()
     if temp_dir and os.path.isdir(temp_dir):
         locations.add(temp_dir)
 
@@ -33,9 +35,8 @@ def get_search_locations():
 
 
 def find_malware(target):
-    """Find malware binary by filename or stem across common Windows directories and return its full path."""
-    target_clean = target.strip().lower()
-    target_stem = os.path.splitext(target_clean)[0]
+    """Find malware binary by filename or stem across common Windows locations and return its full path."""
+    target_norm = normalize_name(target)
 
     if os.path.isfile(target):
         return os.path.abspath(target)
@@ -48,15 +49,7 @@ def find_malware(target):
                 continue
 
             for fname in files:
-                fname_lower = fname.lower()
-                fname_stem = os.path.splitext(fname_lower)[0]
-
-                if (
-                    fname_lower == target_clean
-                    or fname_lower == f"{target_stem}.exe"
-                    or fname_stem == target_stem
-                    or fname_stem.replace("-", "").replace("_", "") == target_stem.replace("-", "").replace("_", "")
-                ):
+                if normalize_name(fname) == target_norm:
                     return os.path.abspath(os.path.join(root, fname))
 
     return None
