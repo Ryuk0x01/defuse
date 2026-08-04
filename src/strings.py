@@ -2,10 +2,10 @@ import os
 import re
 
 
-def extract_ips(filepath):
-    """Extract printable ASCII and UTF-16LE strings from binary and find IPv4 addresses, ignoring placeholders."""
+def extract_ip(filepath):
+    """Read printable ASCII and UTF-16LE strings from binary and return the first valid attacker IPv4 address."""
     if not os.path.isfile(filepath):
-        return []
+        return "None"
 
     try:
         with open(filepath, "rb") as f:
@@ -19,13 +19,12 @@ def extract_ips(filepath):
         matches = re.findall(ip_pattern, all_text)
 
         ignored_ips = {"0.0.0.0", "255.255.255.255"}
-        valid_ips = []
         for ip in matches:
             parts = ip.split(".")
             if all(0 <= int(p) <= 255 for p in parts):
-                if ip not in ignored_ips and ip not in valid_ips:
-                    valid_ips.append(ip)
+                if ip not in ignored_ips:
+                    return ip
 
-        return valid_ips
+        return "None"
     except Exception:
-        return []
+        return "None"

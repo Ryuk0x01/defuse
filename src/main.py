@@ -5,11 +5,10 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 from finder import find_malware
-from strings import extract_ips
+from strings import extract_ip
 from process import terminate_process
 from registry import clean_registry
 from remover import remove_files
-from utils import calculate_sha256
 
 
 def main():
@@ -22,11 +21,10 @@ def main():
     # 1. Locate malware executable
     sample_path = find_malware(target_input)
     if not sample_path:
-        print(f"[-] Malware sample matching '{target_input}' was not found.")
+        print(f"[-] Malware sample '{target_input}' not found.")
         sys.exit(1)
 
     target_name = os.path.basename(sample_path)
-    target_hash = calculate_sha256(sample_path)
 
     print("====================================")
     print("DEFUSE")
@@ -36,28 +34,27 @@ def main():
     print()
     print("[+] Malware found")
 
-    # 2. Extract attacker IP addresses from binary
-    ips = extract_ips(sample_path)
-    attacker_ip = ", ".join(ips) if ips else "None"
+    # 2. Extract attacker IP
+    attacker_ip = extract_ip(sample_path)
     print(f"[+] Attacker IP : {attacker_ip}")
 
-    # 3. Terminate active malware processes
+    # 3. Terminate matching processes
     proc_ok = terminate_process(target_input)
     if proc_ok:
         print("[+] Process terminated")
     else:
         print("[-] No running process found")
 
-    # 4. Remove registry autostart persistence
+    # 4. Remove registry persistence
     reg_ok = clean_registry(target_input)
     if reg_ok:
         print("[+] Registry persistence removed")
     else:
         print("[-] No registry persistence found")
 
-    # 5. Search every drive and delete all matching malware copies
-    deleted = remove_files(target_input, target_hash)
-    if deleted > 0:
+    # 5. Delete malware files
+    files_ok = remove_files(sample_path, target_input)
+    if files_ok:
         print("[+] Malware files deleted")
     else:
         print("[-] No malware files deleted")
@@ -65,12 +62,12 @@ def main():
     # Summary block
     print()
     print("====================================")
-    print("             Summary")
+    print("Summary")
     print("====================================")
-    print(f"Process : {'OK' if proc_ok else 'None'}")
+    print(f"Process  : {'OK' if proc_ok else 'None'}")
     print(f"Registry : {'OK' if reg_ok else 'None'}")
-    print(f"Files : {'OK' if deleted > 0 else 'None'}")
-    print(f"IP : {attacker_ip}")
+    print(f"Files    : {'OK' if files_ok else 'None'}")
+    print(f"IP       : {attacker_ip}")
 
 
 if __name__ == "__main__":
