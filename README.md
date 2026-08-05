@@ -59,7 +59,7 @@ git clone https://learn.zone01oujda.ma/git/sohachimi/defuse
 cd defuse
 
 # Install dependencies
-pip install -r requirements.txt
+python -m pip install -r requirements.txt
 ```
 
 ### 2. Usage

@@ -1,8 +1,6 @@
 import os
 import sys
 
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-
 from finder import find_malware
 from process import terminate_process
 from registry import clean_registry
