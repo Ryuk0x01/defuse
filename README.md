@@ -2,11 +2,8 @@
 
 > Automated Malware Discovery, C2 Indicator Extraction & Threat Remediation Tool
 
-[![Python 3.x](https://img.shields.io/badge/Python-3.x-blue.svg)](https://www.python.org/)
-[![Platform](https://img.shields.io/badge/Platform-Windows%2010%20%7C%20Linux-lightgrey.svg)]()
-[![License](https://img.shields.io/badge/License-MIT-green.svg)]()
 
-**Defuse** is a lightweight, modular cybersecurity automation framework developed in Python for malware response and threat eradication inside Virtual Machine lab environments. Given only a malware filename or name stem (e.g. `mal-track` or `maltrack`), **Defuse** automatically discovers the binary payload, extracts Command & Control (C2) IPv4 indicators, terminates active malware processes safely, strips autostart registry persistence, deletes malicious file copies, and cleans up empty directories left behind.
+**Defuse** is a lightweight, modular cybersecurity automation framework developed in Python for malware response and threat eradication inside Virtual Machine. Given only a malware filename or name stem (e.g. `mal-track` or `maltrack`), **Defuse** automatically discovers the binary payload, extracts Command & Control (C2) IPv4 indicators, terminates active malware processes safely, strips autostart registry persistence, deletes malicious file copies, and cleans up empty directories left behind.
 
 ---
 
@@ -14,10 +11,10 @@
 
 - 🔍 **Targeted Malware Discovery**: Automatically scans common malware drop paths (`Desktop`, `Documents`, `Downloads`, `AppData`, `Temp`, `Startup`) to locate the payload by normalized filename or stem.
 - 🌐 **C2 IP Extraction**: Parses raw ASCII and UTF-16LE binary strings without external utilities to extract valid C2 IPv4 addresses (filtering out invalid or broadcast IPs like `0.0.0.0` and `255.255.255.255`).
-- ⚡ **Safe Process Termination**: Force-kills matching malware processes (`mal-track` / `maltrack`) across process names, executable paths, and command lines, while strictly ignoring `python.exe` and the current tool process PID (`os.getpid()`).
+- ⚡ **Process Termination**: Terminates running malware processes by matching the process name, executable path, and command line.
 - 🔑 **Registry Persistence Removal**: Dynamically enumerates and removes malicious autostart entries across User (`HKCU`) and System (`HKLM`) `Run` and `RunOnce` registry keys.
 - 🧹 **File & Folder Remediation**: Sweeps common malware locations to erase dropped executables (`.exe`), shortcuts (`.lnk`), scripts (`.bat`), or matching payload copies, and automatically removes empty parent folders.
-- ⚡ **Clean & Modular Architecture**: Built with simple, high-performance, single-responsibility modules without unnecessary dependencies or SHA-256 overhead.
+- ⚡ **Clean & Modular Architecture**: Built with simple, high-performance, single-responsibility modules.
 
 ---
 
@@ -25,10 +22,23 @@
 
 - **Python 3.8+**
 - **psutil** (`pip install -r requirements.txt`)
-- **Windows 10 / 11 VM** (or Linux for static analysis/testing)
+- **Windows 10 / 11 VM** 
 - **Administrator Privileges** (required for HKLM registry & system startup cleanup)
 
 ---
+
+## ⚠️ Pre-requisites & Lab Setup
+
+> [!CAUTION]
+> Windows Defender may automatically quarantine or delete malware samples during dynamic analysis. Disable real-time protection in your isolated VM before running tests.
+
+Run PowerShell as **Administrator** and execute:
+
+```powershell
+Set-MpPreference -DisableRealtimeMonitoring $true
+```
+
+(Note: Ensure Tamper Protection is turned off in Windows Security settings if execution is blocked).
 
 ## 🚀 Installation & Usage
 
@@ -143,6 +153,21 @@ During dynamic analysis inside an isolated Windows 10 VM, the following behavior
 
 ---
 
+
+## Walkthrough
+
+1. Launch the malware inside an isolated Windows VM.
+2. Observe its behavior using Process Explorer, Process Monitor, Registry Editor and Wireshark.
+3. Run Defuse with the malware filename.
+4. Defuse locates the malware automatically.
+5. The C2 IP address is extracted from the binary.
+6. Running malware processes are terminated.
+7. Registry persistence entries are removed.
+8. Malware files are deleted from common locations.
+9. Verify that the malware process, registry entry and dropped files no longer exist.
+
+---
+
 ## 📸 Proof of Mitigation
 
 ### 1. Payload Copy Dropped in User Documents
@@ -159,19 +184,19 @@ During dynamic analysis inside an isolated Windows 10 VM, the following behavior
 
 ### 3. System Operations Recorded in Process Monitor
 ![Process Monitor System Operations](images/procMon-2.png)
-*Process Monitor capturing registry writes and file drops during payload execution.*
+*Process Monitor showing the malware creating files and modifying the Windows Registry during execution.*
 
 ---
 
 ### 4. Registry Autostart Entry
 ![Registry Autostart Persistence](images/registr-2.png)
-*Windows Registry showing autostart persistence key created under the Run key.*
+*The malware creates a persistence entry under `HKCU\Software\Microsoft\Windows\CurrentVersion\Run`.*
 
 ---
 
 ### 5. Command & Control Traffic in Wireshark
 ![Command and Control Traffic](images/wireshark-2.png)
-*Wireshark capturing outbound C2 communication to target IP `127.0.0.1`.*
+*Wireshark capturing the malware communication with the C2 IP address `127.0.0.1`.*
 
 ---
 
@@ -222,7 +247,6 @@ Please feel free to reach out for further clarification or additional details.
 
 Best regards,
 
-Sohachimi  
-Malware Analyst  
+Sohachimi
 sohachimi.dev@gmail.com
 ```
