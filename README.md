@@ -32,13 +32,20 @@
 > [!CAUTION]
 > Windows Defender may automatically quarantine or delete malware samples during dynamic analysis. Disable real-time protection in your isolated VM before running tests.
 
+### 1. Disable Windows Defender Real-Time Protection
 Run PowerShell as **Administrator** and execute:
 
 ```powershell
 Set-MpPreference -DisableRealtimeMonitoring $true
 ```
-
 (Note: Ensure Tamper Protection is turned off in Windows Security settings if execution is blocked).
+
+2. Unblock Downloaded Analysis Tools & Malware Files
+Run PowerShell as **Administrator** and execute:
+
+```powershell
+Get-ChildItem -Path "C:\Users\soha\Downloads" -Recurse | Unblock-File
+```
 
 ## 🚀 Installation & Usage
 
@@ -90,8 +97,8 @@ Target: mal-track.exe
 [+] Process terminated
   [+] Deleted registry value: maltrack
 [+] Registry persistence removed
-  [+] Deleted file: C:\Users\sohachimi\Documents\maltrack\maltrack.exe
-  [+] Removed empty directory: C:\Users\sohachimi\Documents\maltrack
+  [+] Deleted file: C:\Users\soha\Documents\maltrack\maltrack.exe
+  [+] Removed empty directory: C:\Users\soha\Documents\maltrack
 [+] Malware files deleted
 
 ========================================
@@ -144,7 +151,7 @@ defuse/
 During dynamic analysis inside an isolated Windows 10 VM, the following behavior was documented:
 
 - **Original Sample Name**: `mal-track.exe`
-- **Dropped Payload Path**: `C:\Users\sohachimi\Documents\maltrack\maltrack.exe`
+- **Dropped Payload Path**: `C:\Users\soha\Documents\maltrack\maltrack.exe`
 - **Active Execution Name**: `maltrack.exe`
 - **Command & Control (C2) IP**: `127.0.0.1`
 - **Autostart Persistence**:
@@ -172,7 +179,7 @@ During dynamic analysis inside an isolated Windows 10 VM, the following behavior
 
 ### 1. Payload Copy Dropped in User Documents
 ![Payload Copy](images/doc-2.png)
-*The malware copied itself to `C:\Users\sohachimi\Documents\maltrack\maltrack.exe` to establish a persistent footprint.*
+*The malware copied itself to `C:\Users\soha\Documents\maltrack\maltrack.exe` to establish a persistent footprint.*
 
 ---
 
